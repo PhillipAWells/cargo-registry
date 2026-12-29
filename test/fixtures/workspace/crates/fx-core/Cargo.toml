@@ -1,0 +1,9 @@
+[package]
+name = "fx-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Test fixture."
+links = "fxcore"
+rust-version = "1.85"

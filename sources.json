@@ -1,0 +1,6 @@
+{
+  "sources": [
+    { "repo": "PhillipAWells/core", "crates": ["pawells-core", "pawells-core-native"], "skip": ["v4.0.0-dev.1"] },
+    { "repo": "PhillipAWells/config", "crates": ["pawells-config"], "skip": [] }
+  ]
+}

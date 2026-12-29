@@ -1,0 +1,168 @@
+name: Publish
+
+on:
+  schedule:
+    # Hourly, away from the full hour, when scheduled runs are most often delayed.
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Package and verify pending tags; commit and deploy nothing
+        type: boolean
+        default: false
+      yank:
+        description: Crate version to yank, as name@version
+        type: string
+      unyank:
+        description: Crate version to unyank, as name@version
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    # Only main writes the registry. A dry run may use another branch.
+    if: github.ref == 'refs/heads/main' || inputs.dry-run == true
+    runs-on: ubuntu-latest
+    outputs:
+      base: ${{ steps.base.outputs.base }}
+      tags: ${{ steps.plan.outputs.tags }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: registry
+          path: registry
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - id: base
+        run: echo "base=$(git -C registry rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # Fails for a source that cannot be read, after listing the others.
+      - id: plan
+        run: node scripts/registry.mjs plan --dir registry --sources sources.json
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  yank:
+    needs: plan
+    # Also when plan reports a source it cannot read.
+    if: "!cancelled() && needs.plan.result != 'skipped' && (inputs.yank || inputs.unyank)"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      YANK: ${{ inputs.yank }}
+      UNYANK: ${{ inputs.unyank }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: registry
+          path: registry
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: |
+          if [ -n "$YANK" ]; then node scripts/registry.mjs yank "$YANK" --dir registry; fi
+          if [ -n "$UNYANK" ]; then node scripts/registry.mjs unyank "$UNYANK" --dir registry; fi
+          node scripts/registry.mjs verify --dir registry --against HEAD
+      - if: inputs.dry-run != true
+        working-directory: registry
+        run: |
+          git add -- .
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "chore: ${YANK:+yank $YANK}${UNYANK:+ unyank $UNYANK}"
+          git push origin HEAD:registry
+
+  ingest:
+    needs: [plan, yank]
+    if: >-
+      !cancelled() && needs.yank.result != 'failure' &&
+      needs.plan.outputs.tags != '' && needs.plan.outputs.tags != '[]'
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      # One at a time: each tag commits to the registry branch.
+      max-parallel: 1
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.tags) }}
+    uses: ./.github/workflows/ingest.yml
+    with:
+      repo: ${{ matrix.repo }}
+      tag: ${{ matrix.tag }}
+      artifact: crates-${{ strategy.job-index }}
+      dry-run: ${{ inputs.dry-run == true }}
+
+  site:
+    needs: [plan, yank, ingest]
+    if: >-
+      !cancelled() && inputs.dry-run != true && github.ref == 'refs/heads/main' &&
+      needs.plan.outputs.base != ''
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.changed.outputs.changed }}
+    env:
+      BASE: ${{ needs.plan.outputs.base }}
+      SITE: https://cargo-registry.pragma-once.net
+      YANK: ${{ inputs.yank }}
+      UNYANK: ${{ inputs.unyank }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: registry
+          path: registry
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node scripts/registry.mjs verify --dir registry --against "$BASE"
+      # A yank input always deploys, so that dispatching it again repairs a failed deploy.
+      - id: changed
+        run: |
+          changed=false
+          if [ "$(git -C registry rev-parse HEAD)" != "$BASE" ] || [ -n "$YANK$UNYANK" ]; then
+            changed=true
+          elif ! curl -fsS "$SITE/provenance.jsonl" -o live.jsonl ||
+            ! cmp -s live.jsonl registry/provenance.jsonl; then
+            changed=true
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+      - if: steps.changed.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: registry
+
+  deploy:
+    needs: site
+    if: "!cancelled() && needs.site.outputs.changed == 'true'"
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

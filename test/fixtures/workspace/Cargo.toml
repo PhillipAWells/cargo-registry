@@ -1,0 +1,13 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+publish = ["pawells"]
+
+[workspace.dependencies]
+base = { package = "fx-core", path = "crates/fx-core", version = "=1.0.0", registry = "pawells" }
+fx-helper = { path = "crates/fx-helper", version = "=1.0.0", registry = "pawells" }

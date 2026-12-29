@@ -1,0 +1,15 @@
+# Managed by baseline. Do not edit.
+name: Maintenance
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  drift:
+    uses: PhillipAWells/baseline/.github/workflows/baseline-maintenance.yml@f9b71acc1721b5a12f03677b4061b072510c00d7 # v0.2.1

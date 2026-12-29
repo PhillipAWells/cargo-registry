@@ -1,0 +1,3 @@
+# Cargo must not read this file while the tag is packaged.
+[build]
+rustc-wrapper = "no-such-wrapper"

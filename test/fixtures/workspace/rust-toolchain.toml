@@ -1,0 +1,3 @@
+# Cargo must not use this toolchain while the tag is packaged.
+[toolchain]
+channel = "nightly-2000-01-01"

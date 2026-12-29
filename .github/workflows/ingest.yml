@@ -1,0 +1,158 @@
+name: Ingest
+
+# Adds one tag of one source to the registry. Source code runs only in `verify`;
+# the job that can write runs none. No job restores a cache.
+on:
+  workflow_call:
+    inputs:
+      repo:
+        description: Source repository, as owner/name
+        required: true
+        type: string
+      tag:
+        description: Release or dev release tag
+        required: true
+        type: string
+      artifact:
+        description: Artifact name, unique within the run
+        required: true
+        type: string
+      dry-run:
+        description: Commit nothing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_REGISTRIES_PAWELLS_INDEX: sparse+https://cargo-registry.pragma-once.net/
+  # Overrides any rust-toolchain.toml of the source.
+  RUSTUP_TOOLCHAIN: stable
+  REPO: ${{ inputs.repo }}
+  TAG: ${{ inputs.tag }}
+
+jobs:
+  # Runs no source code.
+  package:
+    runs-on: ubuntu-latest
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      commit: ${{ steps.stamp.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: tools
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.repo }}
+          ref: refs/tags/${{ inputs.tag }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - id: stamp
+        run: >-
+          node tools/scripts/registry.mjs stamp --source source --repo "$REPO" --tag "$TAG"
+          --sources tools/sources.json
+      # From an empty directory, so that no configuration of the source is read.
+      - env:
+          EXCLUDE: ${{ steps.stamp.outputs.exclude }}
+        run: |
+          mkdir "$RUNNER_TEMP/empty"
+          cd "$RUNNER_TEMP/empty"
+          # shellcheck disable=SC2086
+          cargo package --manifest-path "$GITHUB_WORKSPACE/source/Cargo.toml" --workspace $EXCLUDE \
+            --registry pawells --allow-dirty --no-verify --target-dir "$RUNNER_TEMP/target"
+      - id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact }}
+          path: ${{ runner.temp }}/target/package/*.crate
+          if-no-files-found: error
+          overwrite: true
+
+  # Runs source code, with a read-only token.
+  verify:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: tools
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.repo }}
+          ref: ${{ needs.package.outputs.commit }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - id: stamp
+        run: >-
+          node tools/scripts/registry.mjs stamp --source source --repo "$REPO" --tag "$TAG"
+          --sources tools/sources.json
+      - env:
+          EXCLUDE: ${{ steps.stamp.outputs.exclude }}
+        run: |
+          mkdir "$RUNNER_TEMP/empty"
+          cd "$RUNNER_TEMP/empty"
+          # shellcheck disable=SC2086
+          cargo package --manifest-path "$GITHUB_WORKSPACE/source/Cargo.toml" --workspace $EXCLUDE \
+            --all-features --registry pawells --allow-dirty --target-dir "$RUNNER_TEMP/target"
+
+  # Runs no source code.
+  publish:
+    needs: [package, verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: tools
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: registry
+          path: registry
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.package.outputs.artifact-id }}
+          path: crates
+      - env:
+          COMMIT: ${{ needs.package.outputs.commit }}
+        run: |
+          node tools/scripts/registry.mjs add --dir registry --repo "$REPO" --tag "$TAG" \
+            --commit "$COMMIT" --crates crates --sources tools/sources.json
+          node tools/scripts/registry.mjs verify --dir registry --against HEAD
+      - if: ${{ !inputs.dry-run }}
+        working-directory: registry
+        run: |
+          git add -- .
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "chore: add $REPO $TAG"
+          git push origin HEAD:registry

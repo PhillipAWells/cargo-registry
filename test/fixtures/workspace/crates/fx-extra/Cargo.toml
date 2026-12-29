@@ -1,0 +1,17 @@
+[package]
+name = "fx-extra"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Test fixture."
+
+[features]
+help = ["dep:fx-helper"]
+
+[dependencies]
+base.workspace = true
+fx-helper = { workspace = true, optional = true }
+
+[target.'cfg(any(unix, windows))'.build-dependencies]
+fx-helper.workspace = true
