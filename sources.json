@@ -1,6 +1,9 @@
 {
   "sources": [
     { "repo": "PhillipAWells/core", "crates": ["pawells-core", "pawells-core-native"], "skip": ["v4.0.0-dev.1"] },
-    { "repo": "PhillipAWells/config", "crates": ["pawells-config"], "skip": [] }
+    { "repo": "PhillipAWells/config", "crates": ["pawells-config"], "skip": [] },
+    { "repo": "PhillipAWells/daemon", "crates": ["pawells-daemon"], "skip": [] },
+    { "repo": "PhillipAWells/graphql", "crates": ["pawells-graphql-server"], "skip": [] },
+    { "repo": "PhillipAWells/events", "crates": ["pawells-events"], "skip": [] }
   ]
 }
