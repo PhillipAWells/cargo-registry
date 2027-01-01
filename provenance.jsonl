@@ -2,3 +2,4 @@
 {"repo":"PhillipAWells/config","tag":"v4.0.0-dev.1","commit":"0f8b1d96afbad4b2ba2ebbec48ff43330a0d8c72","crates":[{"name":"pawells-config","vers":"4.0.0-dev.1","cksum":"eebd5fdffad5a67b922c8194be21b7506c4bf735ae2ba2a55801e2b43017a044"}]}
 {"repo":"PhillipAWells/daemon","tag":"v0.1.0-dev.1","commit":"749eeb4ce95a045104f6a4aa33d5c8fa69746a25","crates":[{"name":"pawells-daemon","vers":"0.1.0-dev.1","cksum":"0dd9022cc0d32c82f6a9aa4657ae5057504b7bf4912693144ede9f3c35486f14"}]}
 {"repo":"PhillipAWells/graphql","tag":"v4.0.0-dev.1","commit":"87fd0c7f1a5e2050786a5932f3e326d10412d30b","crates":[{"name":"pawells-graphql-server","vers":"4.0.0-dev.1","cksum":"273752907b9132c2ab83797e6c8626dc906d5f3b04dd10d710db285de8b3d94b"}]}
+{"repo":"PhillipAWells/events","tag":"v4.0.0-dev.1","commit":"fc27f34da1fe0c100b7fba7c8a4f942212ee9ea5","crates":[{"name":"pawells-events","vers":"4.0.0-dev.1","cksum":"4ae7aa8f6440f0a50a54b7b398323851a47a09a2d64f50dde158776462deac20"}]}
