@@ -16,7 +16,7 @@ Add the registry to your project's `.cargo/config.toml` and commit it:
 index = "sparse+https://cargo-registry.pragma-once.net/"
 ```
 
-Then name the registry on each direct dependency. Nothing is published yet; once a version is, for example:
+Then name the registry on each direct dependency. For example:
 
 ```toml
 [dependencies]
