@@ -16,11 +16,11 @@ Add the registry to your project's `.cargo/config.toml` and commit it:
 index = "sparse+https://cargo-registry.pragma-once.net/"
 ```
 
-Then name the registry on each direct dependency:
+Then name the registry on each direct dependency. For example:
 
 ```toml
 [dependencies]
-pawells-core = { version = "4.0.0-dev.1", registry = "pawells" }
+pawells-core = { version = "4.0.0-dev.2", registry = "pawells" }
 ```
 
 No token and no `cargo login` are needed, locally or in CI. Indirect dependencies are resolved from the index.
@@ -64,8 +64,8 @@ A tag that can never pass, for example because of a bad manifest, fails every ru
 A published version cannot be removed. Yank it so that new builds no longer select it:
 
 ```sh
-gh workflow run publish.yml -R PhillipAWells/cargo-registry -f yank=pawells-core@4.0.0-dev.1
-gh workflow run publish.yml -R PhillipAWells/cargo-registry -f unyank=pawells-core@4.0.0-dev.1
+gh workflow run publish.yml -R PhillipAWells/cargo-registry -f yank=pawells-core@4.0.0-dev.2
+gh workflow run publish.yml -R PhillipAWells/cargo-registry -f unyank=pawells-core@4.0.0-dev.2
 ```
 
 If the deployment of a yank fails, run the same command again. Publishing `X.Y.Z` yanks the dev versions of `X.Y.Z` and lower.
