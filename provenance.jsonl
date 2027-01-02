@@ -11,3 +11,4 @@
 {"repo":"PhillipAWells/metrics","tag":"v2.0.0-dev.2","commit":"92239e7eec2dcc0bec893f15b8b3d740d79a2b46","crates":[{"name":"pawells-metrics","vers":"2.0.0-dev.2","cksum":"c246c0c5640f6a0fe504410d84d258c6a221babe9d5a3cb3f7f56582c66a0661"}]}
 {"repo":"PhillipAWells/logger","tag":"v5.0.0-dev.2","commit":"96eb02ac7fa38287ec9bd92ee6919986722d9435","crates":[{"name":"pawells-logger","vers":"5.0.0-dev.2","cksum":"ea7b7255ea486e3c3b94d420c53b4410eca00a365add06c43bcad172895bd70a"}]}
 {"repo":"PhillipAWells/daemon","tag":"v0.1.0-dev.2","commit":"ea727f547da3003206c388ae10d693fcc4cc0332","crates":[{"name":"pawells-daemon","vers":"0.1.0-dev.2","cksum":"893b0b050b135bf8d561f41694ddf3952ae449a900f1bf4c6a8923b78506122a"}]}
+{"repo":"PhillipAWells/metrics","tag":"v2.0.0-dev.3","commit":"ca839b4509ad567fef129cfe40f38e2b0ad1822a","crates":[{"name":"pawells-metrics","vers":"2.0.0-dev.3","cksum":"beb8087150e9648699ff5dff3a86cabef8a6ade74a41b565f7b0fa20c1520b4e"}]}
