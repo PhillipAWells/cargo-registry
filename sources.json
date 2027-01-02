@@ -7,6 +7,7 @@
     { "repo": "PhillipAWells/events", "crates": ["pawells-events"], "skip": [] },
     { "repo": "PhillipAWells/math", "crates": ["pawells-math"], "skip": ["v4.0.0-dev.1"] },
     { "repo": "PhillipAWells/metrics", "crates": ["pawells-metrics"], "skip": ["v2.0.0-dev.1"] },
-    { "repo": "PhillipAWells/logger", "crates": ["pawells-logger"], "skip": ["v5.0.0-dev.1"] }
+    { "repo": "PhillipAWells/logger", "crates": ["pawells-logger"], "skip": ["v5.0.0-dev.1"] },
+    { "repo": "PhillipAWells/cargo-affected", "crates": ["pawells-cargo-affected"], "skip": [] }
   ]
 }
