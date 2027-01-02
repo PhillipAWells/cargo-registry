@@ -7,6 +7,11 @@
     { "repo": "PhillipAWells/events", "crates": ["pawells-events"], "skip": [] },
     { "repo": "PhillipAWells/math", "crates": ["pawells-math"], "skip": ["v4.0.0-dev.1"] },
     { "repo": "PhillipAWells/metrics", "crates": ["pawells-metrics"], "skip": ["v2.0.0-dev.1"] },
-    { "repo": "PhillipAWells/logger", "crates": ["pawells-logger"], "skip": ["v5.0.0-dev.1"] }
+    { "repo": "PhillipAWells/logger", "crates": ["pawells-logger"], "skip": ["v5.0.0-dev.1"] },
+    { "repo": "PhillipAWells/colors", "crates": ["pawells-colors", "pawells-colors-material"], "skip": ["v3.0.0-dev.1"] },
+    { "repo": "PhillipAWells/datastore", "crates": ["pawells-datastore", "pawells-datastore-local", "pawells-datastore-mongodb", "pawells-datastore-redis", "pawells-datastore-qdrant", "pawells-datastore-sql", "pawells-datastore-config"], "skip": [] },
+    { "repo": "PhillipAWells/platform-services", "crates": ["pawells-bus", "pawells-domain", "pawells-policy", "pawells-host", "pawells-gateway"], "skip": [] },
+    { "repo": "PhillipAWells/platform-ui", "crates": ["pawells-render", "pawells-gpu-device", "pawells-text", "pawells-i18n", "pawells-ui", "pawells-style", "pawells-layout", "pawells-a11y", "pawells-window", "pawells-renderer", "pawells-desktop", "pawells-web", "pawells-modules"], "skip": [] },
+    { "repo": "PhillipAWells/cargo-affected", "crates": ["pawells-cargo-affected"], "skip": [] }
   ]
 }
